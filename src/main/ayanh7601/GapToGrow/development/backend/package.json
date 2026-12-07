@@ -5,12 +5,18 @@
         "node": ">=24.15.0"
     },
     "scripts": {
-        "start": "node server.js"
+        "start": "node server.js",
+        "build:css": "npm run build:css:register && npm run build:css:dashboard",
+        "build:css:register": "tailwindcss -i ../frontend/css/register.css -o ../frontend/assets/tailwind/register.css",
+        "build:css:dashboard": "tailwindcss -i ../frontend/css/dashboard.css -o ../frontend/assets/tailwind/dashboard.css",
+        "watch:css": "npm run watch:css:register & npm run watch:css:dashboard",
+        "watch:css:register": "tailwindcss -i ../frontend/css/register.css -o ../frontend/assets/tailwind/register.css --watch",
+        "watch:css:dashboard": "tailwindcss -i ../frontend/css/dashboard.css -o ../frontend/assets/tailwind/dashboard.css --watch"
     },
     "devDependencies": {
-        "@tailwindcss/cli": "^4.1.13",
+        "@tailwindcss/cli": "^4.3.5",
         "mongodb-memory-server": "^11.3.0",
-        "tailwindcss": "^4.1.13"
+        "tailwindcss": "^4.3.5"
     },
     "version": "1.0.0",
     "description": "",
@@ -31,7 +37,6 @@
     "author": "ayanh7601",
     "type": "commonjs",
     "bugs": {
-    "url": "https://github.com/ayanh7601/GapToGrow/issues"
+        "url": "https://github.com/ayanh7601/GapToGrow/issues"
     }
-    
 }
