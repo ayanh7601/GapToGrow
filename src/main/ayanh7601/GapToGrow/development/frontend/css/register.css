@@ -1,1 +1,96 @@
 /* Copyright (c) 2026 [Ayan Halder], this file is a part of GapToGrow Development. Youre not allowed to copy, modify, merge, publish, distribute or sell software */
+
+@import "../../backend/node_modules/tailwindcss/";
+@source "../html";
+@source "../javascript";
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background-color: #0A1931;
+}
+
+.registration-form-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.registration-form-fields.hidden {
+    display: none;
+}
+
+.account-switch {
+    display: flex;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-top: 1rem;
+    color: #64748b;
+    font-size: 0.875rem;
+}
+
+.account-switch a {
+    color: #e65100;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.account-switch a:hover {
+    text-decoration: underline;
+}
+
+.social-auth {
+    margin: 1rem 0;
+}
+
+.google-auth-button {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #0f172a;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.google-auth-button:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+}
+
+.google-auth-button:focus-visible {
+    outline: 3px solid rgb(255 111 0 / 35%);
+    outline-offset: 2px;
+}
+
+.google-mark {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.social-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    color: #94a3b8;
+    font-size: 0.75rem;
+}
+
+.social-auth-divider::before,
+.social-auth-divider::after {
+    height: 1px;
+    flex: 1;
+    background: #e2e8f0;
+    content: "";
+}
+
+.forget-password {
+    color:oklch(48.8% 0.243 264.376);
+}
