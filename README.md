@@ -17,13 +17,11 @@ GapToGrow is a smart education platform that helps students find their skill gap
 
 ## Features
 
-- Skill-gap analysis across 9 competency domains
 - Gap severity levels: Critical, Moderate, Minor
 - Learning path built from YouTube videos, shown through the official embedded player
-- AI guidance using Gemini and LangChain
+- AI guidance using Gemini
 - PDF parsing with pdfplumber
-- Virtual lab with an in-browser code editor (Monaco) and a sandboxed Python runner
-- Progress charts with Chart.js
+- Progress charts
 
 ## Tech stack
 
@@ -58,4 +56,4 @@ GapToGrow was previously called *SkillBridge AI*. The full story of the new name
 
 ## License
 
-([read licence](licence.md))
+[read licence](licence.md)
