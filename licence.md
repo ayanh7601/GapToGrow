@@ -3,7 +3,7 @@
 Copyright © 2026 Ayan Halder. All rights reserved.
 
 This source code is made publicly visible for transparency and evaluation
-purposes only (including review for Smart India Hackathon 2026).
+purposes only.
 
 1. PERMITTED
    You may view and read the source code in this repository.
