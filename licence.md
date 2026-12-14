@@ -1,6 +1,6 @@
 # Licence
 
-Copyright © 2026 Ayan Halder. All rights reserved.
+Copyright © 2026 ByteForceOfficial. All rights reserved.
 
 This source code is made publicly visible for transparency and evaluation
 purposes only.
