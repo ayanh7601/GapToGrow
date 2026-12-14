@@ -11,14 +11,14 @@ GapToGrow is a smart education platform that helps students find their skill gap
 
 ## What it does
 
-1. **Finds the gap:** compares a student's required score with their actual score across **9 competency domains** and classifies each shortfall as **Critical**, **Moderate** or **Minor**.
+1. **Finds the gap:** compares a student's required score with their actual score and classifies each shortfall as **Critical**, **Moderate** or **Minor**.
 2. **Builds the path:** recommends curated YouTube video lessons for each gap, with AI-assisted guidance powered by Google Gemini.
-3. **Tracks the growth:** shows progress on a dashboard so students can see their gaps shrink over time.
+3. **Tracks the growth:** shows progress on the dashboard so students can see their gaps shrink over time.
 
 ## Features
 
 - Gap severity levels: Critical, Moderate, Minor
-- Learning path built from YouTube videos, shown through the official embedded player
+- Learning path built from YouTube videos
 - AI guidance using Gemini
 - PDF parsing with pdfplumber
 - Progress charts
