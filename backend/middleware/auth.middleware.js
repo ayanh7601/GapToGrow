@@ -1,8 +1,10 @@
 // Copyright (c) 2026 [Ayan Halder], this file is a part of GapToGrow Development. Youre not allowed to copy, modify, merge, publish, distribute or sell software
+
 const User = require('../models/user.model');
 const sessions = require('../services/jwtSession.service');
 const asyncHandler = require('./asyncHandler');
 
+// Verifies the request's access token, loads its user, and attaches both to the request.
 const requireAuth = asyncHandler(async (req, res, next) => {
   const token = sessions.getAccessToken(req);
   if (!token) {
@@ -27,6 +29,7 @@ const requireAuth = asyncHandler(async (req, res, next) => {
   return next();
 });
 
+// Converts application and parsing errors into consistent HTTP responses.
 function errorHandler(error, req, res, next) {
   if (res.headersSent) return next(error);
 
@@ -42,7 +45,10 @@ function errorHandler(error, req, res, next) {
   if (validationError) {
     status = 400;
     code = 'VALIDATION_ERROR';
-    message = Object.values(error.errors).map((item) => item.message).join('. ');
+    message = Object.values(error.errors).map(
+      // Keep only the readable message from each individual validation failure.
+      (item) => item.message
+    ).join('. ');
   } else if (castError || jsonParseError) {
     status = 400;
     code = 'INVALID_REQUEST';

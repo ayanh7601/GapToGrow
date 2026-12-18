@@ -15,6 +15,7 @@ function switchTab(tab) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const googleStatus = new URLSearchParams(window.location.search).get('google');
     const initialTab = window.location.hash.slice(1);
     switchTab(['login', 'reset'].includes(initialTab) ? initialTab : 'register');
 
@@ -139,8 +140,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    if (new URLSearchParams(window.location.search).get('google') === 'cancelled') {
+    if (googleStatus) {
         switchTab('login');
-        showMessage(login, 'Google sign-in was cancelled. You can try again.');
+        const googleMessages = {
+            cancelled: 'Google sign-in was cancelled. You can try again.',
+            unavailable: 'Google sign-in is not configured on this server.',
+            failed: 'Google sign-in could not be completed. Please try again.',
+        };
+        showMessage(login, googleMessages[googleStatus] || googleMessages.failed);
     }
 });

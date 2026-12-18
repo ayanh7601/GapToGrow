@@ -1,4 +1,5 @@
 // Copyright (c) 2026 [Ayan Halder], this file is a part of GapToGrow Development. Youre not allowed to copy, modify, merge, publish, distribute or sell software
+
 const crypto = require('crypto');
 const { config } = require('../config/env');
 
@@ -99,7 +100,12 @@ async function fetchGoogleUser(accessToken) {
   const profile = await parseResponse(response, 'Google could not return your profile.');
   if (
     typeof profile.sub !== 'string'
+    || !profile.sub.trim()
+    || profile.sub.length > 255
     || typeof profile.email !== 'string'
+    || !profile.email.trim()
+    || profile.email.length > 254
+    || !/^\S+@\S+\.\S+$/.test(profile.email.trim())
     || profile.email_verified !== true
   ) {
     throw Object.assign(new Error('Google did not provide a verified email address.'), {

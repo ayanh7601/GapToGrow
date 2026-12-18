@@ -1,4 +1,5 @@
 // Copyright (c) 2026 [Ayan Halder], this file is a part of GapToGrow Development. Youre not allowed to copy, modify, merge, publish, distribute or sell software
+
 const crypto = require('crypto');
 const User = require('../models/user.model');
 const googleOAuth = require('../services/googleOAuth.service');
@@ -17,6 +18,87 @@ function regenerateOAuthSession(req) {
       resolve();
     });
   });
+}
+
+function oauthStateMatches(expected, actual) {
+  if (typeof expected !== 'string' || typeof actual !== 'string') return false;
+  const expectedBytes = Buffer.from(expected, 'utf8');
+  const actualBytes = Buffer.from(actual, 'utf8');
+  return expectedBytes.length === actualBytes.length
+    && expectedBytes.length > 0
+    && crypto.timingSafeEqual(expectedBytes, actualBytes);
+}
+
+function googleAccountConflict(message) {
+  return Object.assign(new Error(message), {
+    statusCode: 409,
+    code: 'GOOGLE_ACCOUNT_CONFLICT',
+  });
+}
+
+function getGoogleAvatarUrl(picture) {
+  if (typeof picture !== 'string' || picture.length > 2048) return '';
+  try {
+    const url = new URL(picture);
+    return url.protocol === 'https:' ? url.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
+async function findOrCreateGoogleUser(profile, email) {
+  let lastDuplicateError;
+
+  // The unique email and Google subject indexes arbitrate concurrent callbacks.
+  // If another callback wins, reload the account it created and continue signing in.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const [userByGoogleId, userByEmail] = await Promise.all([
+      User.findOne({ googleId: profile.sub }).select('+googleId +password'),
+      User.findOne({ email }).select('+googleId +password'),
+    ]);
+
+    if (userByGoogleId && userByEmail && !userByGoogleId._id.equals(userByEmail._id)) {
+      throw googleAccountConflict('This Google account conflicts with an existing account.');
+    }
+    if (userByEmail && userByEmail.googleId && userByEmail.googleId !== profile.sub) {
+      throw googleAccountConflict('This email is linked to another Google account.');
+    }
+
+    let user = userByGoogleId || userByEmail;
+    try {
+      if (!user) {
+        const name = typeof profile.name === 'string' ? profile.name.trim() : '';
+        user = await User.create({
+          name: (name || email.split('@')[0]).slice(0, 100),
+          email,
+          googleId: profile.sub,
+          avatarUrl: getGoogleAvatarUrl(profile.picture),
+          provider: 'google',
+          isVerified: true,
+          lastLoginAt: new Date(),
+        });
+        return user;
+      }
+
+      if (!user.googleId) user.googleId = profile.sub;
+      if (profile.name && !user.name) {
+        user.name = profile.name.trim().slice(0, 100) || email.split('@')[0];
+      }
+      const avatarUrl = getGoogleAvatarUrl(profile.picture);
+      if (avatarUrl && user.avatarUrl !== avatarUrl) user.avatarUrl = avatarUrl;
+
+      // The verified Google email also verifies a matching existing account.
+      user.isVerified = true;
+      user.lastLoginAt = new Date();
+      await user.save();
+      return user;
+    } catch (error) {
+      if (error.code !== 11000 || attempt > 0) throw error;
+      lastDuplicateError = error;
+    }
+  }
+
+  throw lastDuplicateError;
 }
 
 function redirectToGoogle(req, res, next) {
@@ -39,14 +121,9 @@ function redirectToGoogle(req, res, next) {
 
 async function handleCallback(req, res, next) {
   const { code, state, error } = req.query;
-  if (error === 'access_denied') return redirectWithStatus(res, 'cancelled');
-
   if (
-    typeof code !== 'string'
-    || typeof state !== 'string'
-    || !req.session
-    || !req.session.oauthState
-    || state !== req.session.oauthState
+    !req.session
+    || !oauthStateMatches(req.session.oauthState, state)
     || !req.session.oauthCodeVerifier
   ) {
     return redirectWithStatus(res, 'failed');
@@ -56,47 +133,18 @@ async function handleCallback(req, res, next) {
   delete req.session.oauthState;
   delete req.session.oauthCodeVerifier;
 
+  if (error) {
+    return redirectWithStatus(res, error === 'access_denied' ? 'cancelled' : 'failed');
+  }
+  if (typeof code !== 'string' || !code || code.length > 4096) {
+    return redirectWithStatus(res, 'failed');
+  }
+
   try {
     const tokens = await googleOAuth.exchangeCodeForTokens({ code, codeVerifier });
     const profile = await googleOAuth.fetchGoogleUser(tokens.access_token);
     const email = profile.email.trim().toLowerCase();
-
-    const userByGoogleId = await User.findOne({ googleId: profile.sub });
-    const userByEmail = await User.findOne({ email });
-
-    if (userByGoogleId && userByEmail && !userByGoogleId._id.equals(userByEmail._id)) {
-      throw Object.assign(new Error('This Google account conflicts with an existing account.'), {
-        statusCode: 409,
-        code: 'GOOGLE_ACCOUNT_CONFLICT',
-      });
-    }
-    if (userByEmail && userByEmail.googleId && userByEmail.googleId !== profile.sub) {
-      throw Object.assign(new Error('This email is linked to another Google account.'), {
-        statusCode: 409,
-        code: 'GOOGLE_ACCOUNT_CONFLICT',
-      });
-    }
-
-    let user = userByGoogleId || userByEmail;
-    if (!user) {
-      user = await User.create({
-        name: profile.name || email.split('@')[0],
-        email,
-        googleId: profile.sub,
-        avatarUrl: profile.picture || '',
-        provider: 'google',
-        isVerified: true,
-      });
-    } else {
-      if (!user.googleId) user.googleId = profile.sub;
-      if (profile.name && !user.name) user.name = profile.name;
-      if (profile.picture && user.avatarUrl !== profile.picture) {
-        user.avatarUrl = profile.picture;
-      }
-    }
-
-    user.lastLoginAt = new Date();
-    await user.save();
+    const user = await findOrCreateGoogleUser(profile, email);
 
     // The short-lived OAuth state session is never used as the logged-in session.
     await regenerateOAuthSession(req);

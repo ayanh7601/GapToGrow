@@ -30,8 +30,8 @@ GapToGrow is a smart education platform that helps students find their skill gap
 | Frontend | HTML, CSS, JavaScript, Tailwind CSS |
 | Backend | Node.js, Express |
 | Database | MongoDB |
-| Auth | Session-based |
-| AI | Google Gemini, LangChain |
+| Auth | JWT + Google Auth Client |
+| AI | Google Gemini |
 | Documents | pdfplumber |
 
 ## How the gap is calculated
